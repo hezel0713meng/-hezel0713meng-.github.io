@@ -21,16 +21,33 @@
 
   function renderMedia(item, index) {
     if (item.type === 'video') {
-      return '<div class="work-media" style="--ratio:' + escapeHtml(item.ratio) + '">' +
-        '<video controls playsinline webkit-playsinline preload="metadata" poster="' + escapeHtml(item.poster) + '" src="' + escapeHtml(item.src) + '" aria-label="播放：' + escapeHtml(item.title) + '">' +
-          '您的浏览器不支持视频播放。' +
-        '</video>' +
-      '</div>';
+      return '<button class="work-media video-poster" type="button" style="--ratio:' + escapeHtml(item.ratio) + '" data-video="' + index + '" aria-label="播放：' + escapeHtml(item.title) + '">' +
+        '<img src="' + escapeHtml(item.poster) + '" alt="' + escapeHtml(item.alt || item.title) + '" loading="lazy" decoding="async">' +
+        '<span class="play-icon" aria-hidden="true"></span>' +
+      '</button>';
     }
 
     return '<button class="work-media image-button" type="button" style="--ratio:' + escapeHtml(item.ratio) + '" data-image="' + index + '" aria-label="查看：' + escapeHtml(item.title) + '">' +
-      '<img src="' + escapeHtml(item.src) + '" alt="' + escapeHtml(item.alt || item.title) + '" loading="lazy">' +
+      '<img src="' + escapeHtml(item.src) + '" alt="' + escapeHtml(item.alt || item.title) + '" loading="lazy" decoding="async">' +
     '</button>';
+  }
+
+  function playVideo(trigger, item) {
+    if (!trigger || !item || !trigger.parentNode) return;
+    var video = document.createElement('video');
+    video.className = 'work-video';
+    video.style.setProperty('--ratio', item.ratio);
+    video.controls = true;
+    video.playsInline = true;
+    video.setAttribute('playsinline', '');
+    video.setAttribute('webkit-playsinline', '');
+    video.preload = 'auto';
+    video.poster = item.poster;
+    video.src = item.src;
+    video.setAttribute('aria-label', '播放：' + item.title);
+    trigger.parentNode.replaceChild(video, trigger);
+    var playPromise = video.play();
+    if (playPromise && typeof playPromise.catch === 'function') playPromise.catch(function () {});
   }
 
   function renderWorks() {
@@ -82,8 +99,16 @@
   renderWorks();
 
   works.addEventListener('click', function (event) {
-    var trigger = event.target.closest('[data-image]');
-    if (trigger) openLightbox(Number(trigger.dataset.image), trigger);
+    var imageTrigger = event.target.closest('[data-image]');
+    if (imageTrigger) {
+      openLightbox(Number(imageTrigger.dataset.image), imageTrigger);
+      return;
+    }
+
+    var videoTrigger = event.target.closest('[data-video]');
+    if (videoTrigger) {
+      playVideo(videoTrigger, items[Number(videoTrigger.dataset.video)]);
+    }
   });
 
   if (lightbox) {
