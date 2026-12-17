@@ -22,8 +22,8 @@
   function renderMedia(item, index) {
     if (item.type === 'video') {
       return '<div class="work-media" style="--ratio:' + escapeHtml(item.ratio) + '">' +
-        '<video controls playsinline preload="none" poster="' + escapeHtml(item.poster) + '" aria-label="播放：' + escapeHtml(item.title) + '">' +
-          '<source src="' + escapeHtml(item.src) + '" type="video/mp4">' +
+        '<video controls playsinline webkit-playsinline preload="metadata" poster="' + escapeHtml(item.poster) + '" src="' + escapeHtml(item.src) + '" aria-label="播放：' + escapeHtml(item.title) + '">' +
+          '您的浏览器不支持视频播放。' +
         '</video>' +
       '</div>';
     }
